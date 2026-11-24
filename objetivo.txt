@@ -1,0 +1,1 @@
+Analise de dados vinculando agentes selecionados, composição de equipe e perfomance no ataque / defesa ( Tudo sempre relacionado aos agentes selecionados )
