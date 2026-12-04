@@ -1,2 +1,6 @@
 data/*
 !data/.gitkeep
+plan
+reports/*
+!reports/relatorio.md
+!reports/figures/

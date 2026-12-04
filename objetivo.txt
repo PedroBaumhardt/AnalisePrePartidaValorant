@@ -1,1 +1,1 @@
-Analise de dados vinculando agentes selecionados, composição de equipe e perfomance no ataque / defesa ( Tudo sempre relacionado aos agentes selecionados )
+Investigar como fatores pré-partida (mapa, composição de agentes de cada time, quem escolheu o mapa no draft e lado inicial Ataque/Defesa) se relacionam com o desfecho de cada jogo de mapa no cenário profissional de Valorant (VCT 2026), por meio de análise exploratória, testes de hipóteses e um modelo supervisionado de classificação do vencedor.
