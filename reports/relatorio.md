@@ -411,7 +411,7 @@ fica como hipótese para estudos com mais dados.
 - **Variáveis:** só informações conhecidas antes do mapa: mapa, escolha do mapa, lado inicial,
   agentes (−1/0/+1) e diferenças de funções.
 - **Força do time (Elo) como controle.** Um protótipo só com essas variáveis ficou no nível do
-  acaso, então incluímos a **diferença de Elo** entre os times. O Elo de cada time começa em
+  acaso, então incluí a **diferença de Elo** entre os times. O Elo de cada time começa em
   1.500 e é atualizado depois de cada mapa (K = 32), usando **só jogos anteriores**. A pergunta
   passa a ser: os fatores pré-partida acrescentam algo além da força dos times?
 
