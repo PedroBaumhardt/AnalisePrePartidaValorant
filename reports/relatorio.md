@@ -556,7 +556,14 @@ no resultado. O desfecho depende principalmente da execução dentro do jogo.
 
 - **Código:** notebooks 1 a 8 em `notebooks/`, executados em ordem. O pacote local `src/vct/`
   reúne a configuração e as funções compartilhadas. Instruções no `README.md` (`uv sync`, depois
-  os notebooks).
+  os notebooks). O notebook 7 também salva o modelo principal treinado em
+  `reports/results/modelo_principal.joblib`.
+- **Snapshot para a apresentação:** a pasta `Apresentacao-pre-pronta/` guarda uma cópia fixa,
+  tirada em 07/12/2026, dos slides (HTML que abre sem internet e PDF), das figuras e do modelo
+  principal, com um notebook curto que carrega o modelo e faz uma previsão. Ela existe só como
+  backup caso não seja possível executar os notebooks na hora da apresentação e **não se
+  atualiza sozinha**. A forma correta de reproduzir os resultados deste relatório é executar os
+  notebooks 1 a 7 em ordem.
 - **Fontes:**
   - base do Kaggle (link na Seção 2);
   - vlr.gg (origem dos dados);

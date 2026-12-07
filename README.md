@@ -52,7 +52,7 @@ uv run jupyter lab
 | `notebooks/4-Analise-exploratoria.ipynb` | Análise descritiva e exploratória |
 | `notebooks/5-Outliers.ipynb` | Detecção e tratamento de outliers |
 | `notebooks/6-Testes-de-hipoteses.ipynb` | Testes de hipóteses |
-| `notebooks/7-Modelagem.ipynb` | Modelo supervisionado |
+| `notebooks/7-Modelagem.ipynb` | Modelo supervisionado. A última célula salva o modelo principal treinado em `reports/results/modelo_principal.joblib` |
 | `notebooks/8-Apresentacao.ipynb` | Apresentação (slides) |
 
 Para executar tudo pela linha de comando:
@@ -62,7 +62,7 @@ uv run jupyter nbconvert --execute --to notebook --inplace notebooks/*.ipynb
 
 ### 4. Apresentação
 A apresentação é o próprio `notebooks/8-Apresentacao.ipynb`, com gráficos interativos em Plotly.
-O tipo de cada slide (*Slide*, *Fragment*, *Skip*) fica nos metadados das células e pode ser
+O tipo de cada slide (*Slide*, *Skip* etc.) fica nos metadados das células e pode ser
 alterado em *Property Inspector → Slide Type* no JupyterLab. O notebook não recalcula nada: ele
 lê as saídas dos notebooks 2, 3, 6 e 7 (`data/interim/`, `data/processed/` e `reports/results/`).
 Por isso, os notebooks 1 a 7 precisam ter sido executados antes.
@@ -77,9 +77,36 @@ Por isso, os notebooks 1 a 7 precisam ter sido executados antes.
   ```
   O resultado, `reports/apresentacao.slides.html`, abre em qualquer navegador, sem Python.
   O plotly.js vai embutido no arquivo (cerca de 5 MB), mas o reveal.js, que monta os slides, é
-  carregado da internet. Sem conexão, os slides não abrem.
+  carregado da internet. Sem conexão, os slides não abrem. Para uma versão que funciona offline,
+  use a pasta `Apresentacao-pre-pronta/` (abaixo).
 
-### 5. Relatório técnico
+### 5. Apresentação pré-pronta (backup)
+A pasta `Apresentacao-pre-pronta/` é um **snapshot**: uma cópia fixa da apresentação e do modelo,
+tirada em 07/12/2026, para o caso de não dar para executar os notebooks na hora. Ela é versionada
+e não depende de `data/`. **Não é a forma de reproduzir o trabalho:** para isso, execute os
+notebooks 1 a 7 em ordem (seção 3).
+
+| Arquivo | Conteúdo |
+|---|---|
+| `apresentacao.slides.html` | os slides do notebook 8, com os gráficos interativos. Abre no navegador **sem internet**, porque o reveal.js, o jQuery e as fontes estão em `lib/` |
+| `lib/` | bibliotecas e fontes usadas pelo HTML. Precisa ficar junto dele |
+| `apresentacao.pdf` | os mesmos slides em PDF, com gráficos estáticos |
+| `figuras/` | cópia das Figuras 1–17 do relatório |
+| `modelo_principal.joblib` | cópia do modelo principal (Gradient Boosting) treinado no notebook 7, com a lista de variáveis, o Elo final de cada time e os jogos do teste |
+| `usando-o-modelo.ipynb` | notebook curto que carrega o modelo e prevê o vencedor de um jogo a partir dos times, do mapa, de quem o escolheu, do lado inicial e das composições |
+
+- O notebook `usando-o-modelo.ipynb` precisa do ambiente do projeto (`uv sync`), porque o modelo
+  usa o filtro de agentes raros do pacote `vct`. Abra pelo `uv run jupyter lab` na raiz.
+- Por ser um snapshot, se os notebooks forem executados de novo e os resultados mudarem, a pasta
+  não se atualiza sozinha. Para refazê-la:
+  1. exportar o HTML (seção 4) e copiá-lo para a pasta, trocando os endereços da internet
+     (`https://unpkg.com/reveal.js@4.0.2/...` e `https://cdnjs.cloudflare.com/...`) pelos
+     arquivos de `lib/`;
+  2. gerar o PDF abrindo o HTML com `?print-pdf` no fim do endereço e imprimindo em PDF pelo
+     navegador;
+  3. copiar `reports/figures/*.png` e `reports/results/modelo_principal.joblib`.
+
+### 6. Relatório técnico
 O relatório é o `reports/relatorio.md`. As figuras dele ficam em `reports/figures/` e não vão
 para o git: são geradas pelos notebooks 4 a 7. Rode os notebooks antes de abrir o relatório, senão
 as imagens aparecem quebradas.
@@ -94,9 +121,10 @@ data/processed/      tabelas analíticas games.csv e team_games.csv (não versio
 notebooks/           análises, na ordem de execução
 src/vct/             configuração e funções compartilhadas (ver abaixo)
 reports/figures/     Figuras 1–17 do relatório, geradas pelos notebooks 4 a 7 (não versionada)
-reports/results/     tabelas e métricas geradas, JSON/CSV (não versionada)
+reports/results/     tabelas e métricas geradas (JSON/CSV) e o modelo salvo (não versionada)
 reports/relatorio.md relatório técnico
 reports/apresentacao.slides.html  slides exportados do notebook 8 (não versionado)
+Apresentacao-pre-pronta/  backup: slides offline, PDF, figuras, modelo e notebook de teste
 elo.md               explicação do cálculo do Elo, com exemplos
 ```
 
