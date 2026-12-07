@@ -80,7 +80,9 @@ Por isso, os notebooks 1 a 7 precisam ter sido executados antes.
   carregado da internet. Sem conexão, os slides não abrem.
 
 ### 5. Relatório técnico
-O relatório é o `reports/relatorio.md`, com as figuras de `reports/figures/`.
+O relatório é o `reports/relatorio.md`. As figuras dele ficam em `reports/figures/` e não vão
+para o git: são geradas pelos notebooks 4 a 7. Rode os notebooks antes de abrir o relatório, senão
+as imagens aparecem quebradas.
 
 ## Estrutura
 
@@ -91,7 +93,7 @@ data/interim/        tabelas limpas, saída do notebook 2 (não versionada)
 data/processed/      tabelas analíticas games.csv e team_games.csv (não versionada)
 notebooks/           análises, na ordem de execução
 src/vct/             configuração e funções compartilhadas (ver abaixo)
-reports/figures/     gráficos gerados (Figuras 1–17, versionados porque o relatório os usa)
+reports/figures/     Figuras 1–17 do relatório, geradas pelos notebooks 4 a 7 (não versionada)
 reports/results/     tabelas e métricas geradas, JSON/CSV (não versionada)
 reports/relatorio.md relatório técnico
 reports/apresentacao.slides.html  slides exportados do notebook 8 (não versionado)
