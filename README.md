@@ -97,6 +97,7 @@ reports/figures/     Figuras 1–17 do relatório, geradas pelos notebooks 4 a 7
 reports/results/     tabelas e métricas geradas, JSON/CSV (não versionada)
 reports/relatorio.md relatório técnico
 reports/apresentacao.slides.html  slides exportados do notebook 8 (não versionado)
+elo.md               explicação do cálculo do Elo, com exemplos
 ```
 
 ### Pacote `src/vct`
@@ -107,7 +108,7 @@ reports/apresentacao.slides.html  slides exportados do notebook 8 (não versiona
 | `data.py` | leitura das tabelas, colunas em `snake_case`, chave de jogo e conversão de duração |
 | `agents.py` | função (Duelista/Iniciador/Controlador/Sentinela) de cada um dos 29 agentes |
 | `sides.py` | lado inicial de cada time a partir do desfecho dos rounds |
-| `elo.py` | força dos times (Elo) antes de cada jogo, só com jogos anteriores |
+| `elo.py` | força dos times (Elo) antes de cada jogo, só com jogos anteriores. Explicação do cálculo, com exemplos, em [`elo.md`](elo.md) |
 | `features.py` | listas de variáveis do modelo e o filtro de agentes raros (ajustado só no treino) |
 | `plots.py` | estilo e paleta dos gráficos, salvamento das figuras e IC de Wilson |
 
