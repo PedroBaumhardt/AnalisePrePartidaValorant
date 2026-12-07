@@ -15,8 +15,11 @@ conhecidos **antes** de um jogo de Valorant profissional se relacionam com o ven
   O identificador ainda diz "2021-2023", mas o conteúdo vai até 2026.
 - Origem: raspagem do [vlr.gg](https://www.vlr.gg) com partidas oficiais do VCT.
 - Recorte: **somente a temporada 2026**.
-- A data do download e a última atualização da base ficam registradas em
-  `data/raw/download_info.json`, gerado pelo notebook 1.
+- Versão usada: última atualização em 24/11/2026, baixada em 04/12/2026. O notebook 1 registra
+  essas datas em `data/raw/download_info.json`.
+- O notebook 1 sempre baixa a versão **mais recente** do Kaggle. Se a base tiver sido atualizada
+  depois de 24/11/2026, as contagens podem mudar. Os números escritos no relatório e nos textos
+  dos slides são os da versão acima.
 
 ## Como executar
 
@@ -42,7 +45,7 @@ uv run jupyter lab
 |---|---|
 | `notebooks/1-Baixando-a-base.ipynb` | Download, recorte 2026, inventário e seleção das tabelas |
 | `notebooks/2-PreProcessamento-inicial.ipynb` | Qualidade dos dados e limpeza por tabela |
-| `notebooks/3-Tabela-analitica.ipynb` | Tabela com uma linha por jogo de mapa |
+| `notebooks/3-Tabela-analitica.ipynb` | Tabelas analíticas: uma linha por jogo de mapa (`games.csv`) e uma por time em cada jogo (`team_games.csv`) |
 | `notebooks/4-Analise-exploratoria.ipynb` | Análise descritiva e exploratória |
 | `notebooks/5-Outliers.ipynb` | Detecção e tratamento de outliers |
 | `notebooks/6-Testes-de-hipoteses.ipynb` | Testes de hipóteses |
@@ -55,11 +58,23 @@ uv run jupyter nbconvert --execute --to notebook --inplace notebooks/*.ipynb
 ```
 
 ### 4. Apresentação
-- Ao vivo: abrir `8-Apresentacao.ipynb` no JupyterLab e usar o RISE (botão de slides).
-- Arquivo HTML:
+A apresentação é o próprio `notebooks/8-Apresentacao.ipynb`, com gráficos interativos em Plotly.
+O tipo de cada slide (*Slide*, *Fragment*, *Skip*) fica nos metadados das células e pode ser
+alterado em *Property Inspector → Slide Type* no JupyterLab. O notebook não recalcula nada: ele
+lê as saídas dos notebooks 2, 3, 6 e 7 (`data/interim/`, `data/processed/` e `reports/results/`).
+Por isso, os notebooks 1 a 7 precisam ter sido executados antes.
+
+- **Ao vivo, no JupyterLab:** abrir o notebook, executar todas as células (*Run → Run All Cells*)
+  e apertar `Alt+R` ou o botão do RISE na barra do notebook. A tela cheia fica em
+  *View → Full screen slideshow*. O RISE vem da extensão `jupyterlab-rise`, instalada pelo
+  `uv sync`. O JupyterLab sozinho não apresenta slides.
+- **Arquivo HTML:** gerado pelo exportador de slides do `nbconvert`. `--no-input` esconde o código.
   ```bash
   uv run jupyter nbconvert --to slides --no-input notebooks/8-Apresentacao.ipynb --output-dir reports/ --output apresentacao
   ```
+  O resultado, `reports/apresentacao.slides.html`, abre em qualquer navegador, sem Python.
+  O plotly.js vai embutido no arquivo (cerca de 5 MB), mas o reveal.js, que monta os slides, é
+  carregado da internet. Sem conexão, os slides não abrem.
 
 ### 5. Relatório técnico
 O relatório é o `reports/relatorio.md`, com as figuras de `reports/figures/`.
@@ -76,7 +91,7 @@ src/vct/             configuração e funções compartilhadas (ver abaixo)
 reports/figures/     gráficos gerados (Figuras 1–17, versionados porque o relatório os usa)
 reports/results/     tabelas e métricas geradas, JSON/CSV (não versionada)
 reports/relatorio.md relatório técnico
-reports/apresentacao.slides.html  slides exportados (não versionado)
+reports/apresentacao.slides.html  slides exportados do notebook 8 (não versionado)
 ```
 
 ### Pacote `src/vct`
