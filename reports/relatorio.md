@@ -2,7 +2,7 @@
 
 **Trabalho prático: Fundamentos da Ciência dos Dados**
 
-[Nome do autor] · [Curso / Turma] · [Professores] · [Data]
+Pedro Henrique Glesse Baumhardt · Ciência da Computação
 
 ---
 
@@ -24,13 +24,14 @@ independente.
 
 Resultados:
 
-- Quem escolhe o mapa vence **53,4%** dos jogos (teste binomial, p = 0,015). O efeito é pequeno e
-  a evidência é moderada.
+- Quem escolhe o mapa vence **53,4%** dos jogos (teste binomial, p = 0,015). O efeito é muito
+  pequeno e a evidência é moderada.
 - O lado inicial não tem efeito (50,7%, p = 0,58).
 - Nenhum agente mostra associação com a vitória depois da correção para múltiplos testes.
 - Todas as composições observadas são estruturalmente viáveis.
-- Um modelo de regressão logística com separação temporal chega a ROC-AUC de 0,573 no teste,
-  quase toda vinda da força dos times (Elo). Os fatores pré-partida acrescentam +0,007.
+- Nenhum modelo supera o acaso com segurança no teste, que cobre o fim da temporada. O melhor
+  resultado é o da força dos times (Elo) sozinha, com ROC-AUC de 0,551 e IC que inclui 0,5. Os
+  fatores pré-partida não acrescentam nada ao Elo.
 
 Conclusão: no nível profissional, os fatores pré-partida estudados pesam pouco no resultado.
 
@@ -70,8 +71,9 @@ Objetivo: verificar se fatores definidos **antes** do início de um mapa influen
   "2021-2023".
 - **Link:** <https://www.kaggle.com/datasets/ryanluong1/valorant-champion-tour-2021-2023-data>
 - **Coleta:** raspagem do site de estatísticas vlr.gg, com todas as partidas oficiais do VCT.
-- **Versão usada:** última atualização em 24/11/2026, baixada em 04/12/2026 (registrado em
-  `data/raw/download_info.json`).
+- **Versão usada:** última atualização em 06/12/2026, baixada em 07/12/2026 (registrado em
+  `data/raw/download_info.json`). As tabelas de 2026 são idênticas às da versão anterior, de
+  24/11/2026.
 - **Recorte:** apenas a temporada **2026**. Temporadas diferentes têm balanceamento, agentes e
   mapas diferentes, e misturá-las confundiria os efeitos estudados. A temporada tem 15 torneios
   em seis etapas: Kickoff, Masters Santiago, Stage 1, Masters London, Stage 2 e Champions.
@@ -150,9 +152,14 @@ tabela estão corretos.
 ### 3.5 Transformações e tabela analítica
 - Colunas padronizadas em `snake_case`, duração convertida para segundos e percentuais para
   número.
-- **Ordem temporal:** a base não tem datas. A ordem foi definida pela etapa da temporada mais o
-  `game_id` do vlr.gg, que é sequencial. Verificou-se que as medianas do `game_id` crescem com a
-  etapa.
+- **Ordem temporal:** a base não tem datas. Entre as etapas da temporada, as medianas do
+  `game_id` do vlr.gg crescem com o tempo. Dentro dos torneios, porém, o `game_id` não serve: ele
+  mostra quando a página do jogo foi criada, e o site cria cada chave de uma vez. Por isso os
+  playoffs do Masters London têm IDs menores que o Swiss Stage, e a Grand Final de cada chave tem
+  ID menor que a chave de baixo. A ordem usada é **(etapa, fase, rodada da chave, `game_id`)**:
+  cada rodada recebe um número maior que o das rodadas de onde vêm seus times, e o `game_id` só
+  desempata jogos da mesma rodada. Validação: ordenando só pelo `game_id`, 12 séries apareciam
+  depois da eliminação do próprio time. Com a nova ordem, nenhuma.
 - **Função dos agentes:** tabela montada a partir do site oficial do jogo. Miks (lançado em
   18/03/2026) é controlador.
 - **Uma linha por jogo, com o time A sorteado** (semente 42). Na tabela por time, cada jogo
@@ -350,8 +357,8 @@ de quem escolhe o mapa de 53,4% para 53,7%. As conclusões não mudam.
   - independência entre jogos. A dependência dentro de uma série puxa o resultado para 50%,
     contra H1, e foi tratada com um teste de robustez.
 - **Resultado:** 695 vitórias em 1.301 jogos (**53,4%**), IC 95% de 50,7% a 56,1%,
-  **p = 0,015**. **H0 rejeitada.** O efeito é pequeno (h de Cohen = 0,07), cerca de 3 vitórias a
-  mais a cada 100 jogos.
+  **p = 0,015**. **H0 rejeitada.** O efeito é muito pequeno (h de Cohen = 0,07, abaixo de 0,2,
+  valor que Cohen chama de efeito pequeno), cerca de 3 vitórias a mais a cada 100 jogos.
 - **Robustez:** usando só o 1º mapa de cada série (uma observação independente por série), quem
   escolheu venceu 52,1% (324/622), p = 0,32. A direção é a mesma, sem significância. Para ter 80%
   de poder contra um efeito de 53,4% seriam necessárias ~1.700 observações independentes.
@@ -410,9 +417,9 @@ fica como hipótese para estudos com mais dados.
 
 ### 7.2 Separação temporal e prevenção de vazamento
 - **Treino:** as primeiras ~80% das séries, com 1.264 jogos (498 séries).
-- **Teste:** as últimas ~20%, com 318 jogos (124 séries): reta final da Stage 2 (Américas, EMEA,
-  Pacífico) e Champions.
-- Séries inteiras ficam no mesmo conjunto. O time A venceu 48,5% no treino e 47,8% no teste.
+- **Teste:** as últimas ~20%, com 318 jogos (124 séries): playoffs da Stage 2 das quatro regiões
+  e Champions, ou seja, o fim da temporada.
+- Séries inteiras ficam no mesmo conjunto. O time A venceu 48,1% no treino e 49,4% no teste.
 - Todo pré-processamento que aprende com os dados fica dentro de um `Pipeline` do scikit-learn,
   ajustado só no treino:
   - one-hot nas variáveis categóricas;
@@ -423,15 +430,18 @@ fica como hipótese para estudos com mais dados.
 
 ### 7.3 Modelos e referências
 - **Regressão logística (L2):** interpretável e adequada ao tamanho da amostra. C = 0,003, AUC
-  0,580 na validação cruzada.
-- **Gradient Boosting (HistGradientBoosting):** captura interações. Profundidade 3, taxa 0,03,
-  100 árvores, AUC 0,576 na validação cruzada.
+  0,579 na validação cruzada.
+- **Gradient Boosting (HistGradientBoosting):** captura interações. Profundidade 2, taxa 0,03,
+  100 árvores, sem regularização L2, AUC 0,581 na validação cruzada.
 - **Referências:**
   - classe majoritária;
   - regra "quem escolheu o mapa vence";
   - logística só com o Elo.
 
-O modelo principal foi escolhido pela validação cruzada (regressão logística), não pelo teste.
+O modelo principal foi escolhido pela validação cruzada, não pelo teste: o Gradient Boosting, com
+0,581 contra 0,579 da logística. A diferença é mínima, então na validação cruzada os dois
+empatam. A regra foi mantida porque escolher o modelo pelo resultado no teste deixaria a
+avaliação otimista.
 
 ### 7.4 Resultados no teste
 
@@ -440,11 +450,11 @@ reamostragens).
 
 | Modelo | ROC-AUC (IC 95%) | Acurácia | Log-loss | Brier |
 |---|---|---|---|---|
-| Classe majoritária | 0,500 | 52,2% | 0,692 | 0,250 |
-| Regra: quem escolheu vence | 0,536 (0,477–0,593) | 55,0% | 0,691 | 0,249 |
-| Só Elo | 0,566 (0,504–0,629) | 54,4% | 0,689 | 0,248 |
-| **Regressão logística** | **0,573 (0,513–0,636)** | **56,9%** | **0,687** | **0,247** |
-| Gradient Boosting | 0,541 (0,475–0,603) | 52,2% | 0,691 | 0,249 |
+| Classe majoritária | 0,500 | 50,6% | 0,693 | 0,250 |
+| Regra: quem escolheu vence | 0,503 (0,442–0,562) | 51,3% | 0,696 | 0,251 |
+| Só Elo | 0,551 (0,489–0,619) | 52,5% | 0,691 | 0,249 |
+| Regressão logística | 0,540 (0,477–0,602) | 52,8% | 0,690 | 0,249 |
+| **Gradient Boosting** (modelo principal) | **0,516 (0,450–0,583)** | **53,8%** | **0,698** | **0,252** |
 
 ![Figura 14](figures/f14_curvas_roc.png)
 
@@ -454,11 +464,12 @@ reamostragens).
 
 **Figura 15.** Calibração das probabilidades no teste.
 
-- **Matriz de confusão do modelo principal:** 116 derrotas e 65 vitórias de A previstas
-  corretamente, 50 falsos positivos e 87 falsos negativos. Precisão de 0,57 e revocação de 0,43.
-- **Calibração:** as probabilidades ficam entre ~0,43 e ~0,55, sem desvio sistemático da
-  diagonal. O modelo é cauteloso, por causa da regularização forte, o que é coerente com um sinal
-  fraco.
+- **Matriz de confusão do modelo principal:** 88 derrotas e 83 vitórias de A previstas
+  corretamente, 73 falsos positivos e 74 falsos negativos. Precisão e revocação de 0,53: o modelo
+  erra quase tanto quanto acerta nas duas classes.
+- **Calibração:** as probabilidades do Gradient Boosting vão de ~0,40 a ~0,60, mas a frequência
+  observada não acompanha a diagonal. Na faixa de ~0,40 o time A venceu mais da metade dos jogos,
+  e na de ~0,60 venceu metade. As probabilidades não têm valor preditivo claro no teste.
 
 ### 7.5 Ablação e interpretação
 
@@ -466,11 +477,11 @@ reamostragens).
 
 | Variáveis | AUC validação cruzada | AUC teste (IC 95%) |
 |---|---|---|
-| Só fatores pré-partida (sem Elo) | 0,540 | 0,499 (0,436–0,558) |
-| Elo | 0,580 | 0,566 (0,504–0,629) |
-| Elo + mapa + escolha | 0,579 | 0,569 (0,510–0,633) |
-| Elo + mapa + escolha + lado | 0,579 | 0,568 (0,508–0,631) |
-| Elo + todos os fatores (agentes e funções) | 0,580 | 0,573 (0,513–0,636) |
+| Só fatores pré-partida (sem Elo) | 0,548 | 0,493 (0,432–0,555) |
+| Elo | 0,579 | 0,551 (0,489–0,619) |
+| Elo + mapa + escolha | 0,584 | 0,538 (0,475–0,604) |
+| Elo + mapa + escolha + lado | 0,583 | 0,536 (0,477–0,602) |
+| Elo + todos os fatores (agentes e funções) | 0,579 | 0,540 (0,477–0,602) |
 
 ![Figura 16](figures/f16_ablacao.png)
 
@@ -480,19 +491,22 @@ reamostragens).
 
 **Figura 17.** Importância por permutação no teste.
 
-- A diferença de Elo é a variável mais importante, tanto na permutação (queda de 0,064 na AUC)
-  quanto no coeficiente (odds ratio de 1,14 por desvio padrão). As demais variáveis têm efeitos
-  pequenos.
-- **Análise de erros:** a acurácia é de 66% quando a diferença de Elo é grande e de 51% quando é
-  pequena.
+- **Importância por permutação (Gradient Boosting):** as maiores quedas de AUC são as do Chamber
+  (0,016) e da diferença de Elo (0,012), mas o desvio entre as repetições é do tamanho do efeito
+  (±0,023 no Elo). Na logística, a diferença de Elo tem o maior coeficiente (odds ratio de 1,13
+  por desvio padrão). As demais variáveis têm efeitos pequenos.
+- **Análise de erros:** a acurácia vai de 43% (China) a 61% (EMEA) entre os torneios e não cresce
+  com a diferença de Elo (57,5% quando é pequena e 53,8% quando é grande).
 
 **Conclusão do modelo:**
-- só com fatores pré-partida, o modelo não supera o acaso;
-- com a força dos times, supera as referências simples, mas com margem pequena e intervalos que
-  se sobrepõem;
-- os fatores pré-partida acrescentam **+0,007** de AUC ao Elo, dentro da incerteza;
-- o Gradient Boosting não melhorou a logística. Com sinal fraco e ~1.300 jogos de treino,
-  modelar interações mais ajusta ruído do que ajuda.
+- só com fatores pré-partida, o modelo não supera o acaso (AUC de 0,493);
+- o Elo sozinho tem a maior AUC no teste (0,551), mas o IC já inclui 0,5. No fim da temporada,
+  a força medida pelo Elo dá só um sinal fraco;
+- acrescentar os fatores pré-partida ao Elo não melhora a previsão: a AUC vai de 0,551 para
+  0,540, dentro da incerteza;
+- o Gradient Boosting, modelo principal pela validação cruzada, ficou abaixo da logística e do
+  Elo no teste. Com sinal fraco e ~1.300 jogos de treino, modelar interações mais ajusta ruído do
+  que ajuda.
 
 ---
 
@@ -507,11 +521,12 @@ reamostragens).
 - **P3 (composição):** todas as composições profissionais são viáveis, com só 9 padrões de
   funções e nenhuma sem controlador ou sem iniciador. Nenhum agente mostra associação com a
   vitória depois da correção para múltiplos testes.
-- **P4 (predição):** prever o vencedor antes do mapa é difícil. O melhor modelo chega a AUC de
-  0,573, quase toda explicada pela força dos times.
+- **P4 (predição):** com o que se sabe antes do mapa, nenhum modelo supera o acaso com segurança
+  no fim da temporada. O melhor resultado é o do Elo sozinho (AUC de 0,551, IC de 0,489 a 0,619),
+  e os fatores pré-partida não acrescentam nada a ele.
 
 **Mensagem central:** no nível profissional, os fatores pré-partida estudados pesam **pouco**
-no resultado. O desfecho depende principalmente da força dos times e da execução dentro do jogo.
+no resultado. O desfecho depende principalmente da execução dentro do jogo.
 
 ### 8.2 Limitações
 - **Associação, não causalidade.** Os times escolhem mapas e composições em que já são bons,
@@ -519,6 +534,11 @@ no resultado. O desfecho depende principalmente da força dos times e da execuç
 - **Uma temporada.** Com ~1,6 mil jogos, efeitos pequenos (como o do T1) ficam no limite do
   detectável. Também há patches e rotação de mapas dentro do ano.
 - **Elo calculado do zero em 2026.** No início da temporada ele ainda não informa muito.
+- **Sem datas.** A ordem dos jogos foi reconstruída pela etapa, pela fase e pela rodada da chave.
+  Ela respeita a sequência de jogos de cada time, mas jogos de regiões diferentes na mesma rodada
+  são tratados como simultâneos.
+- **Teste pequeno.** Com 318 jogos, o IC da AUC tem cerca de ±0,06. Diferenças entre modelos
+  menores que isso não são confiáveis.
 - **Dados de terceiros (vlr.gg).** Foram encontrados erros de raspagem. Os detectados foram
   corrigidos, mas outros podem existir.
 

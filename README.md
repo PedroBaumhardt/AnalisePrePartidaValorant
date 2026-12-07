@@ -15,19 +15,22 @@ conhecidos **antes** de um jogo de Valorant profissional se relacionam com o ven
   O identificador ainda diz "2021-2023", mas o conteúdo vai até 2026.
 - Origem: raspagem do [vlr.gg](https://www.vlr.gg) com partidas oficiais do VCT.
 - Recorte: **somente a temporada 2026**.
-- Versão usada: última atualização em 24/11/2026, baixada em 04/12/2026. O notebook 1 registra
-  essas datas em `data/raw/download_info.json`.
+- Versão usada: última atualização em 06/12/2026, baixada em 07/12/2026. O notebook 1 registra
+  essas datas em `data/raw/download_info.json`. As tabelas de 2026 são idênticas às da versão
+  anterior (24/11/2026).
 - O notebook 1 sempre baixa a versão **mais recente** do Kaggle. Se a base tiver sido atualizada
-  depois de 24/11/2026, as contagens podem mudar. Os números escritos no relatório e nos textos
+  depois de 06/12/2026, as contagens podem mudar. Os números escritos no relatório e nos textos
   dos slides são os da versão acima.
 
 ## Como executar
 
 ### 1. Pré-requisitos
 - [uv](https://docs.astral.sh/uv/) instalado.
-- Credencial da API do Kaggle. No site, vá em *Settings → API → Create New Token* e salve o
-  `kaggle.json` em `~/.kaggle/kaggle.json` (no Windows, `C:\Users\<usuario>\.kaggle\kaggle.json`).
-  Alternativa: definir as variáveis `KAGGLE_USERNAME` e `KAGGLE_KEY`.
+- Acesso à internet. A base é pública, e o pacote `kaggle` (versão 2.x) baixa sem login. Ao
+  ser importado, ele imprime um aviso de autenticação que pode ser ignorado.
+- Se o Kaggle passar a exigir login: rodar `uv run kaggle auth login`, ou gerar um token em
+  *Settings → API → Generate New Token* e salvá-lo em `~/.kaggle/access_token` (ou na variável
+  `KAGGLE_API_TOKEN`).
 
 ### 2. Ambiente
 ```bash
@@ -98,7 +101,7 @@ reports/apresentacao.slides.html  slides exportados do notebook 8 (não versiona
 
 | Módulo | Conteúdo |
 |---|---|
-| `config.py` | caminhos, semente (`RANDOM_STATE = 42`), α = 0,05 e ordem das etapas da temporada |
+| `config.py` | caminhos, semente (`RANDOM_STATE = 42`), α = 0,05 e ordem cronológica dos jogos (etapa, fase e rodada da chave) |
 | `data.py` | leitura das tabelas, colunas em `snake_case`, chave de jogo e conversão de duração |
 | `agents.py` | função (Duelista/Iniciador/Controlador/Sentinela) de cada um dos 29 agentes |
 | `sides.py` | lado inicial de cada time a partir do desfecho dos rounds |
