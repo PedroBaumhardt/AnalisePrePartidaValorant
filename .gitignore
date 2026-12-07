@@ -3,4 +3,5 @@ data/*
 plan
 reports/*
 !reports/relatorio.md
+!reports/relatorio.pdf
 __pycache__/

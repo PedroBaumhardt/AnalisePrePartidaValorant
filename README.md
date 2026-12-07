@@ -107,9 +107,12 @@ notebooks 1 a 7 em ordem (seção 3).
   3. copiar `reports/figures/*.png` e `reports/results/modelo_principal.joblib`.
 
 ### 6. Relatório técnico
-O relatório é o `reports/relatorio.md`. As figuras dele ficam em `reports/figures/` e não vão
-para o git: são geradas pelos notebooks 4 a 7. Rode os notebooks antes de abrir o relatório, senão
-as imagens aparecem quebradas.
+- **`reports/relatorio.pdf`:** versão para leitura, com as 17 figuras já embutidas. Abre sem
+  executar nada. É um snapshot do `.md` gerado em 07/12/2026: se o relatório for alterado, o PDF
+  precisa ser gerado de novo.
+- **`reports/relatorio.md`:** o texto-fonte. As figuras dele ficam em `reports/figures/` e não vão
+  para o git: são geradas pelos notebooks 4 a 7. Rode os notebooks antes de abrir o `.md`, senão
+  as imagens aparecem quebradas.
 
 ## Estrutura
 
@@ -122,7 +125,8 @@ notebooks/           análises, na ordem de execução
 src/vct/             configuração e funções compartilhadas (ver abaixo)
 reports/figures/     Figuras 1–17 do relatório, geradas pelos notebooks 4 a 7 (não versionada)
 reports/results/     tabelas e métricas geradas (JSON/CSV) e o modelo salvo (não versionada)
-reports/relatorio.md relatório técnico
+reports/relatorio.md relatório técnico (texto-fonte)
+reports/relatorio.pdf relatório em PDF, com as figuras (snapshot)
 reports/apresentacao.slides.html  slides exportados do notebook 8 (não versionado)
 Apresentacao-pre-pronta/  backup: slides offline, PDF, figuras, modelo e notebook de teste
 elo.md               explicação do cálculo do Elo, com exemplos
